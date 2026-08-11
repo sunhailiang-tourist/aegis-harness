@@ -1,12 +1,13 @@
 # Aegis Harness
 
+包 `aegis-govern` · CLI **`aegisctl`** · v**0.5.2** Alpha · [Apache-2.0](./LICENSE)  
+https://github.com/sunhailiang-tourist/aegis-harness
+
 | AI Coding 快 | 不黑盒 | 步步可管 | 行为可回溯 | 可靠的一人研发流 |
 |:---:|:---:|:---:|:---:|:---:|
 
 **有 AI 写码的速度，过程不黑盒：步步可管、行为可回溯，一个人也能跑完可靠研发闭环。**
 
-包 `aegis-govern` · CLI **`aegisctl`** · v**0.5.2** Alpha · [Apache-2.0](./LICENSE)  
-https://github.com/sunhailiang-tourist/aegis-harness
 
 | 序 | 职能 | 做什么 |
 |:--:|------|--------|
