@@ -6,12 +6,23 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-aegis--harness-black.svg)](https://github.com/sunhailiang-tourist/aegis-harness)
 
-| AI 极速 Coding | 全流程可控 | 不黑盒 | 步步可管 | 全流程可回溯 | 可靠、强大的单人指挥Agents的强控制AI研发流|
-|:---:|:---:|:---:|:---:|:---:|:---:|
+<br/>
 
+<p align="center"><b>可靠、强大的单人指挥Agents的强控制AI研发流</b></p>
 
+<div align="center">
 
-> 有 AI 写码的速度，过程不黑盒：步步可管、行为可回溯，一个人也能跑完可靠研发闭环。
+| AI 极速 Coding | 全流程可控 | 不黑盒 | 步步可管 | 全流程可回溯 |
+|:--------------:|:----------:|:------:|:--------:|:------------:|
+
+</div>
+
+<br/>
+<br/>
+
+<strong>可控型AI研发框架：有 AI 写码的速度，过程不黑盒：步步可管、行为可回溯，一个人也能跑完可靠研发闭环。</strong>
+
+<br/>
 
 ## 内置多个资深职能Agent
 
