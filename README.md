@@ -5,6 +5,9 @@
 
 **有 AI 写码的速度，过程不黑盒：步步可管、行为可回溯，一个人也能跑完可靠研发闭环。**
 
+包 `aegis-govern` · CLI **`aegisctl`** · v**0.5.2** Alpha · [Apache-2.0](./LICENSE)  
+https://github.com/sunhailiang-tourist/aegis-harness
+
 | 序 | 职能 | 做什么 |
 |:--:|------|--------|
 | 1 | **PM** | 需求规划 |
