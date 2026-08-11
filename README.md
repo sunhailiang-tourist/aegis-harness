@@ -1,13 +1,15 @@
 # Aegis Harness
 
-包 `aegis-govern` · CLI **`aegisctl`** · v**0.5.2** Alpha · [Apache-2.0](./LICENSE)  
-https://github.com/sunhailiang-tourist/aegis-harness
+[![Package](https://img.shields.io/badge/package-aegis--govern-blue.svg)](./pyproject.toml)
+[![CLI](https://img.shields.io/badge/CLI-aegisctl-blue.svg)](./pyproject.toml)
+[![Version](https://img.shields.io/badge/version-0.5.2_Alpha-orange.svg)](./framework/docs/CHANGELOG.md)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-aegis--harness-black.svg)](https://github.com/sunhailiang-tourist/aegis-harness)
 
 | AI Coding 快 | 不黑盒 | 步步可管 | 行为可回溯 | 可靠的一人研发流 |
 |:---:|:---:|:---:|:---:|:---:|
 
 **有 AI 写码的速度，过程不黑盒：步步可管、行为可回溯，一个人也能跑完可靠研发闭环。**
-
 
 | 序 | 职能 | 做什么 |
 |:--:|------|--------|
