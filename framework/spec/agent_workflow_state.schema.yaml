@@ -1,0 +1,10 @@
+# agent_workflow_state.md 机读字段（文档型 schema）
+required:
+  - segment
+  - agent
+  - track
+  - agents_bound
+enums:
+  segment: [inventory, contract, runtime, eval, delivery]
+  agent: [ai_native, ai_test, ai_verify]
+  agents_bound: [true, false]

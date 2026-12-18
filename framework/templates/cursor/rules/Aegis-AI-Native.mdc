@@ -1,0 +1,41 @@
+---
+description: Aegis AI-Native — 五段生命周期 · 【AI-Native模式启动】
+alwaysApply: false
+---
+
+# Aegis AI-Native 工作流
+
+> 真源：`docs/AI-NATIVE-TRACK.md`（五段；九环仅为教义映射）  
+> 轨道默认关闭：`aegisctl agent enable --profile slim`
+
+## 激活
+
+口令：`【AI-Native模式启动】` → 等价启用三角色绑定（AI-Native + AI-Test + AI-Verify）。
+
+```bash
+aegisctl agent enable --profile slim
+aegisctl --track ai-native next
+```
+
+## 五段节奏
+
+| 段 | 授权词 | 命令 |
+|----|--------|------|
+| 盘点 | `API已勾选` | `aegisctl gate agent-inventory` |
+| 成契 | `确认成契` | `aegisctl gate agent-contract` |
+| 接线 | `可以接线` | 先合格 run，再 `gate agent-runtime` |
+| 证明 | 召唤 Test/Verify | `gate agent-eval` |
+| 托付 | `可以部署` | `gate agent-delivery`（无 delivery.ok 文件） |
+
+矩阵行用 `aegisctl agent mark-valid --segment inventory`（勿手改伪造 stamp）。
+
+## 硬隔离
+
+- 产物只写 `_agent_pipeline/**`
+- **禁止**写 `_agent_pipeline/.agent_gates/*`（仅 CLI gate）
+- **禁止**写传统 `_aegis_pipeline/.gates/*`
+- **禁止**手写抬升 `agent_workflow_state.segment`
+
+## 禁止
+
+先盖 `runtime.ok` 再补假 run · 单侧报告就 eval · 空成契 · 把 Agent 轨叙事写成九个 stamp。

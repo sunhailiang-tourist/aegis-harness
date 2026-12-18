@@ -6,6 +6,7 @@
 |--------|------|
 | [`server/`](./server/README.md) | 服务端 |
 | [`apps/`](./apps/README.md) | 客户端（Web/Admin/H5 等） |
+| [`agents/`](./agents/README.md) | AI Native Agent 实现（默认 `code_prefix`） |
 | [`tests/`](./tests/README.md) | 业务/契约测试 |
 
 写业务码须过步步流 stamp（`materials → plan → test → code`）。默认 `PathPolicy.business_prefixes` 含 `src/`。

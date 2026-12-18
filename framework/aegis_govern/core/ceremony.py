@@ -24,6 +24,22 @@ class CeremonyTier(str, Enum):
     REGULATED = "regulated"
 
 
+class EvidenceDensity(str, Enum):
+    """文档证据颗粒（GUIDED-TRACE-UPGRADE）：与 ceremony_tier 推导，可被 config 覆盖。"""
+
+    SLIM = "slim"
+    GUIDED = "guided"
+    FULL = "full"
+
+
+# ceremony_tier → 默认 density（单真源推导；勿把 profile.yaml 的 ceremony: 当输入）
+_TIER_DENSITY: dict[CeremonyTier, EvidenceDensity] = {
+    CeremonyTier.HOTFIX: EvidenceDensity.SLIM,
+    CeremonyTier.STANDARD: EvidenceDensity.GUIDED,
+    CeremonyTier.REGULATED: EvidenceDensity.FULL,
+}
+
+
 @dataclass(frozen=True)
 class CeremonyPolicy:
     """某 tier 下的开关（内核最小集；Pack 可叠加）。"""
@@ -101,6 +117,38 @@ def load_tier(ctx: ProjectContext) -> CeremonyTier:
         return parse_tier(data.get("ceremony_tier"))
 
     return project_memo(ctx, "tier", (), _load)
+
+
+def parse_evidence_density(raw: str | None) -> EvidenceDensity:
+    if not raw:
+        return EvidenceDensity.GUIDED
+    key = str(raw).strip().lower()
+    try:
+        return EvidenceDensity(key)
+    except ValueError as exc:
+        raise ValueError(
+            f"未知 evidence_density={raw!r}；允许：slim | guided | full"
+        ) from exc
+
+
+def resolve_evidence_density(ctx: ProjectContext) -> EvidenceDensity:
+    """U3：config.ceremony_tier 推导默认；仅 config.evidence_density 可覆盖。
+
+    不读 profile.yaml 的 ceremony:（前端 web 等元数据与 CeremonyTier 脱钩）。
+    """
+
+    def _load() -> EvidenceDensity:
+        override: str | None = None
+        if ctx.config_file.is_file():
+            data = read_yaml(ctx.config_file)
+            raw = data.get("evidence_density")
+            if raw is not None and str(raw).strip():
+                override = str(raw)
+        if override is not None:
+            return parse_evidence_density(override)
+        return _TIER_DENSITY[load_tier(ctx)]
+
+    return project_memo(ctx, "evidence_density", (), _load)
 
 
 def load_policy(ctx: ProjectContext) -> CeremonyPolicy:

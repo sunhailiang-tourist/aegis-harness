@@ -1,0 +1,7 @@
+# AI Native 可选轨 profile（实验 · 不改传统步步流）
+name: ai-native
+summary: Agent 五段生命周期（盘点→成契→接线→证明→托付）
+paths:
+  always_ok_prefixes:
+    - docs/
+ceremony_tier_default: standard

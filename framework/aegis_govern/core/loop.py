@@ -27,7 +27,13 @@ class NextStep:
         return asdict(self)
 
 
-def compute_next(ctx: ProjectContext) -> NextStep:
+def compute_next(ctx: ProjectContext, *, track: str | None = None) -> NextStep:
+    # 仅显式 --track ai-native 时进入 Agent 导航；enable 本身不劫持传统 next
+    if (track or "").strip().lower() in ("ai-native", "ai_native", "agent"):
+        from aegis_govern.core.agent_track.loop_nav import compute_agent_next
+
+        return compute_agent_next(ctx)
+
     stamps = GateStamps(ctx)
     status = stamps.stamp_status()
     state = stamps.read_workflow_state()
@@ -126,6 +132,9 @@ def format_next(ctx: ProjectContext, nxt: NextStep | None = None) -> str:
     stamps = GateStamps(ctx)
     st = stamps.stamp_status()
     state = stamps.read_workflow_state()
+    from aegis_govern.core.ceremony import resolve_evidence_density
+
+    density = resolve_evidence_density(ctx).value
     lines = [
         "Aegis ONE-PERSON LOOP — next",
         f"  phase:  {state.get('phase') or '—'}",
@@ -139,7 +148,7 @@ def format_next(ctx: ProjectContext, nxt: NextStep | None = None) -> str:
         f"  run:    {nxt.command}",
         f"  why:    {nxt.why}",
         "",
-        f"  tip:    {ctx.cli_name} commit-check  # 提交前：注释+harness+hooks",
+        f"  tip:    density={density} · {ctx.cli_name} commit-check  # 提交前：注释+harness+hooks",
     ]
     return "\n".join(lines)
 

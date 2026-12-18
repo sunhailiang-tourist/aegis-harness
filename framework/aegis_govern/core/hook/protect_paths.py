@@ -242,6 +242,57 @@ def main() -> None:
     except ValueError:
         current_step = 1
 
+    agent_prefix = f"{ctx.agent_pipeline_relpath}/"
+
+    # I11：AI Native 独闸 / state（仅 enabled；与传统 .gates 同级执法）
+    if ctx.ai_native_enabled and (
+        path.startswith(f"{agent_prefix}.agent_gates/")
+        or f"/{ctx.agent_pipeline_relpath}/.agent_gates/" in f"/{path}"
+        or (
+            any(seg == ".agent_gates" for seg in Path(path).parts)
+            and (path.endswith(".ok") or "/.agent_gates/" in path)
+        )
+    ):
+        decision = engine.evaluate_write(
+            path, agent=agent, adapter="cursor", tool=tool
+        )
+        if decision.allowed:
+            allow()
+            return
+        deny(decision.format_deny(), decision.format_deny())
+        return
+
+    if ctx.ai_native_enabled and (
+        path == f"{agent_prefix}agent_workflow_state.md"
+        or path.endswith(f"/{ctx.agent_pipeline_relpath}/agent_workflow_state.md")
+    ):
+        if tool == "Delete":
+            deny(
+                "绝对门禁：禁止删除 agent_workflow_state.md",
+                "agent_workflow_state is required.",
+            )
+            return
+        simulated = simulate_file_content(tool, path, tool_input, root)
+        if simulated is None:
+            deny(
+                "绝对门禁：无法校验 agent_workflow_state 编辑 — fail closed",
+                "Could not simulate agent_workflow_state edit.",
+            )
+            return
+        from aegis_govern.core.agent_track.state import (
+            validate_agent_workflow_state_content,
+        )
+
+        ag_errors = validate_agent_workflow_state_content(ctx, simulated)
+        if ag_errors:
+            deny(
+                f"{ag_errors[0]} — 修复: {cli} agent probe",
+                ag_errors[0],
+            )
+            return
+        allow()
+        return
+
     # .gates/* — 一律走 PolicyEngine（与 MCP/CI 同判决）
     if path.startswith(f"{pipeline_prefix}.gates/") or (
         f"/{ctx.pipeline_relpath}/.gates/" in f"/{path}"

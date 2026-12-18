@@ -19,6 +19,7 @@
 |----|------|
 | 步步流 | SH-STEP-FLOW · GATES · STEP0 · *-GATES |
 | 仪式 | CEREMONY-GUIDE · SOLO-CLOSURE · ONE-PERSON-LOOP |
+| 引导式可回溯升级 | [GUIDED-TRACE-UPGRADE.md](./GUIDED-TRACE-UPGRADE.md)（证据密度 · intent · 双轨同构） |
 | 验证纪要 | NEWCOMER-FULLSTACK-EVAL · CHANGELOG |
 
 ## 历史（勿当现役主路径）

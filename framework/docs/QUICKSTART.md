@@ -76,9 +76,26 @@ aegisctl scenario show hotfix-solo
 aegisctl scenario show regulated-delivery   # pack id = finance
 ```
 
+## Agent 工程轨
+
+默认关闭，不影响上方步步流。五段节奏：盘点 → 成契 → 接线 → 证明 → 托付。  
+能力面登记为 `ai_native_track`（见 [CAPABILITY.md](./CAPABILITY.md)）；加强项须表态，可拒辞。
+
+```bash
+aegisctl agent enable --profile slim   # 拷贝规则/skills；脚手架 src/agents/ + README
+aegisctl --track ai-native next        # 只显示 agent 段/独闸（不混传统 phase）
+aegisctl agent mark-valid --segment inventory   # 矩阵 core 标 valid（勿手改 stamp）
+aegisctl gate agent-inventory          # 授权词：API已勾选
+# … agent-contract → agent-runtime（须先有合格 run）→ agent-eval → agent-delivery
+# Agent 实现代码放在 ai_native.code_prefix（默认 src/agents/），证据在 _agent_pipeline/
+```
+
+详见 [AI-NATIVE-TRACK.md](./AI-NATIVE-TRACK.md)。
+
 ## 更多
 
 - [START-HERE.md](./START-HERE.md) — 日常备忘  
 - [CAPABILITY.md](./CAPABILITY.md) — 能力诚实声明  
 - [CEREMONY-GUIDE.md](./CEREMONY-GUIDE.md) — hotfix → standard → regulated  
 - [PRE-OSS-CHECKLIST.md](./PRE-OSS-CHECKLIST.md) — 开源门禁  
+

@@ -100,6 +100,12 @@ class ProjectContext:
     cli_name: str = "aegisctl"
     lane: str = "default"
     _lanes_cfg: dict[str, Any] = field(default_factory=dict, repr=False)
+    # AI Native 轨道（I7/I13）：与业务 lane 正交；默认关闭
+    ai_native_enabled: bool = False
+    ai_native_profile: str = "slim"
+    agent_pipeline_relpath: str = "_agent_pipeline"
+    # Agent 实现唯一前缀（≠ ai_native.profile；≠ profile.agents 角色列表）
+    ai_native_code_prefix: str = "src/agents"
 
     @property
     def pipeline_dir(self) -> Path:
@@ -116,6 +122,19 @@ class ProjectContext:
     @property
     def state_file(self) -> Path:
         return self.pipeline_dir / "workflow_state.md"
+
+    @property
+    def agent_pipeline_dir(self) -> Path:
+        return self.root / self.agent_pipeline_relpath
+
+    @property
+    def agent_gates_dir(self) -> Path:
+        """Agent 独闸目录；禁止与 gates_dir 混用（I7）。"""
+        return self.agent_pipeline_dir / ".agent_gates"
+
+    @property
+    def agent_state_file(self) -> Path:
+        return self.agent_pipeline_dir / "agent_workflow_state.md"
 
     @property
     def config_file(self) -> Path:
@@ -164,6 +183,7 @@ class ProjectContext:
         ctx.cli_name = str(data.get("cli_name", ctx.cli_name))
         ctx.contracts_dir = data.get("contracts_dir")
         ctx._apply_paths(data.get("paths") or {})
+        ctx._apply_ai_native(data.get("ai_native") or {})
 
         lane_paths_applied = False
         # lane overlay
@@ -185,6 +205,19 @@ class ProjectContext:
         # profile.yaml path overlays — 不覆盖 lane 已显式声明的 paths
         ctx._merge_profile_paths(override=not lane_paths_applied)
         return ctx
+
+    def _apply_ai_native(self, ai: dict[str, Any]) -> None:
+        """I13：ai_native.* 唯一加载点（仅 from_root / 本方法）。"""
+        if not ai:
+            return
+        self.ai_native_enabled = bool(ai.get("enabled", False))
+        if ai.get("profile"):
+            self.ai_native_profile = str(ai["profile"])
+        if ai.get("pipeline_dir"):
+            self.agent_pipeline_relpath = str(ai["pipeline_dir"]).strip().strip("/")
+        if ai.get("code_prefix"):
+            # 单一实现根；禁止按 lane 复制（GUIDED-TRACE-UPGRADE §6.1）
+            self.ai_native_code_prefix = str(ai["code_prefix"]).strip().strip("/")
 
     def _apply_paths(self, paths: dict[str, Any]) -> None:
         if not paths:
@@ -279,6 +312,12 @@ class ProjectContext:
                 "business_extensions": list(self.path_policy.business_extensions),
                 "always_ok_prefixes": list(self.path_policy.always_ok_prefixes),
                 "always_ok_files": sorted(self.path_policy.always_ok_files),
+            },
+            "ai_native": {
+                "enabled": self.ai_native_enabled,
+                "profile": self.ai_native_profile,
+                "pipeline_dir": self.agent_pipeline_relpath,
+                "code_prefix": self.ai_native_code_prefix,
             },
         }
         if self._lanes_cfg:

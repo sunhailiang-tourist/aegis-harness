@@ -37,6 +37,7 @@ EXPERIMENTAL = (
     "monitoring_pack_export",
     "peer_benchmark_matrix",
     "cab_bundle",
+    "ai_native_track",  # I5：dogfood 前不得 hardened
 )
 
 NON_GOALS = (

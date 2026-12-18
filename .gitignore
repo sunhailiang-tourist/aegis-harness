@@ -49,3 +49,6 @@ credentials*
 node_modules/
 src/apps/**/dist/
 src/apps/**/build/
+
+# Local README snapshots
+README.md.bak*

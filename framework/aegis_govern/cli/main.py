@@ -79,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="多轨 lane（如 backend / frontend；读 .aegis/config.yaml lanes）",
     )
+    parser.add_argument(
+        "--track",
+        default=None,
+        help="可选轨道：ai-native（仅影响 next/go/check 导航；默认传统步步流）",
+    )
     sub = parser.add_subparsers(dest="command")
 
     init_p = sub.add_parser("init", help="初始化 .aegis/ · pipeline · Cursor 模板")
@@ -507,6 +512,50 @@ def main(argv: list[str] | None = None) -> int:
 
     gate_sub.add_parser("docs-sync", help="docs 认知基线分级门禁")
 
+    # AI Native 五段闸（可选轨；不写传统 .gates）
+    gate_sub.add_parser("agent-inventory", help="AI Native：API已勾选 → inventory.ok")
+    gate_sub.add_parser("agent-contract", help="AI Native：确认成契 → contract.ok")
+    gate_sub.add_parser(
+        "agent-runtime", help="AI Native：可以接线 → runtime.ok（须先有合格 run）"
+    )
+    gast = gate_sub.add_parser("agent-step", help="AI Native：接线多 Step 校验")
+    gast.add_argument("--step", type=int, required=True)
+    gate_sub.add_parser("agent-eval", help="AI Native：证明段 → eval.ok（I2 双报告）")
+    gate_sub.add_parser(
+        "agent-delivery", help="AI Native：可以部署（阶段门；无 delivery.ok 文件）"
+    )
+
+    agent_p = sub.add_parser("agent", help="AI Native 可选轨（默认关闭）")
+    agent_sub = agent_p.add_subparsers(dest="agent_cmd", required=True)
+    ag_en = agent_sub.add_parser("enable", help="启用轨道并绑定 AI-Test/Verify")
+    ag_en.add_argument("--profile", default="slim", choices=["slim", "full"])
+    agent_sub.add_parser("probe", help="探测 _agent_pipeline 骨架与矩阵")
+    ag_dec = agent_sub.add_parser("decline", help="enhance 拒辞")
+    ag_dec.add_argument("id", help="矩阵行 id")
+    ag_dec.add_argument("--phrase", required=True, help="暂不需要 | 不用 | 本轨加强跳过：…")
+    ag_mv = agent_sub.add_parser(
+        "mark-valid",
+        help="将 coverage.matrix 行标为 valid（替代手改 YAML）",
+    )
+    ag_mv.add_argument("ids", nargs="*", help="行 id；可与 --segment 合用")
+    ag_mv.add_argument(
+        "--segment",
+        default=None,
+        choices=["inventory", "contract", "runtime", "eval", "delivery"],
+        help="按段批量标记该段 core 行",
+    )
+    ag_mv.add_argument(
+        "--evidence",
+        action="append",
+        default=None,
+        help="写入 evidence 相对路径（可重复）",
+    )
+    ag_mv.add_argument(
+        "--include-enhance",
+        action="store_true",
+        help="允许标记 enhance 行（默认仅 core）",
+    )
+
     ga = gate_sub.add_parser("analyze", help="plan↔contracts 分析")
     ga.add_argument("--plan", type=Path)
 
@@ -712,7 +761,35 @@ def main(argv: list[str] | None = None) -> int:
 
         apply = bool(getattr(args, "apply_safe", False))
         force_manual = bool(getattr(args, "no_apply_safe", False))
-        return gate_next(ctx, apply_safe=apply, force_manual=force_manual)
+        return gate_next(
+            ctx,
+            apply_safe=apply,
+            force_manual=force_manual,
+            track=getattr(args, "track", None),
+        )
+    if args.command == "agent":
+        from aegis_govern.cli.agent_cmd import (
+            cmd_agent_decline,
+            cmd_agent_enable,
+            cmd_agent_mark_valid,
+            cmd_agent_probe,
+        )
+
+        if args.agent_cmd == "enable":
+            return cmd_agent_enable(ctx, profile=args.profile)
+        if args.agent_cmd == "probe":
+            return cmd_agent_probe(ctx)
+        if args.agent_cmd == "decline":
+            return cmd_agent_decline(ctx, args.id, phrase=args.phrase)
+        if args.agent_cmd == "mark-valid":
+            ids = list(getattr(args, "ids", None) or [])
+            return cmd_agent_mark_valid(
+                ctx,
+                row_ids=ids or None,
+                segment=getattr(args, "segment", None),
+                evidence=getattr(args, "evidence", None),
+                include_enhance=bool(getattr(args, "include_enhance", False)),
+            )
     if args.command == "go":
         from aegis_govern.core.advance import advance_apply
 
@@ -1063,6 +1140,30 @@ def main(argv: list[str] | None = None) -> int:
                 ci_subset=bool(getattr(args, "ci_subset", False)),
                 repo_only=bool(getattr(args, "repo_only", False)),
             )
+        if args.gate_cmd == "agent-inventory":
+            from aegis_govern.cli.agent_cmd import gate_agent_inventory
+
+            return gate_agent_inventory(ctx)
+        if args.gate_cmd == "agent-contract":
+            from aegis_govern.cli.agent_cmd import gate_agent_contract
+
+            return gate_agent_contract(ctx)
+        if args.gate_cmd == "agent-runtime":
+            from aegis_govern.cli.agent_cmd import gate_agent_runtime
+
+            return gate_agent_runtime(ctx)
+        if args.gate_cmd == "agent-step":
+            from aegis_govern.cli.agent_cmd import gate_agent_step
+
+            return gate_agent_step(ctx, args.step)
+        if args.gate_cmd == "agent-eval":
+            from aegis_govern.cli.agent_cmd import gate_agent_eval
+
+            return gate_agent_eval(ctx)
+        if args.gate_cmd == "agent-delivery":
+            from aegis_govern.cli.agent_cmd import gate_agent_delivery
+
+            return gate_agent_delivery(ctx)
 
     return 1
 

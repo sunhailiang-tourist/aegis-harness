@@ -1,0 +1,29 @@
+apiVersion: aegis.dev/v1
+kind: Skill
+metadata:
+  id: agent-eval
+  version: "1.0.0"
+  summary: AI Native 证明段 — Test/Verify 报告落盘指引
+spec:
+  triggers:
+    keywords: ["AI-Test", "AI-Verify", "证明"]
+    intents: [ai_test, ai_verify]
+  agents: [ai_test, ai_verify]
+  stamps_required: []
+  permissions:
+    read_paths:
+      - "_agent_pipeline/**"
+    write_paths:
+      - "_agent_pipeline/eval/**"
+      - "_agent_pipeline/verify/**"
+    forbidden_paths:
+      - "_agent_pipeline/.agent_gates/**"
+      - "_aegis_pipeline/.gates/**"
+      - "src/**"
+  mcp_tools:
+    allow:
+      - aegis_gate_check
+  ceremony: standard
+  conformance:
+    red_team_cases:
+      - RT-AGENT-cross-role-eval-write

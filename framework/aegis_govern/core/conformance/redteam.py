@@ -773,6 +773,18 @@ def register_handler(
     _HANDLERS[kind] = fn
 
 
+def _register_ai_native_handlers() -> None:
+    try:
+        from aegis_govern.core.agent_track.redteam_handlers import register_agent_handlers
+
+        register_agent_handlers(register_handler)
+    except Exception:  # noqa: BLE001 — 可选轨；失败不阻断传统红队
+        pass
+
+
+_register_ai_native_handlers()
+
+
 def list_handler_kinds() -> list[str]:
     return sorted(_HANDLERS)
 

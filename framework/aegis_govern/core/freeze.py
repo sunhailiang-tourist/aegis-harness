@@ -33,6 +33,7 @@ ALLOWED_DELTA = (
     "policy_path_unification",  # MCP/hook/CI 共用 PolicyEngine；不改 stamp 语义
     "usability_navigation",  # solo/next/doctor/deny hints；不改步步流
     "shim_tree_removal",  # 拆除顶层镜像；唯一 core/config/cli 导入；不改 stamp
+    "ai_native_track_optional",  # 可选轨；不改传统 GateStamps 垂直链语义
 )
 FORBIDDEN_DELTA = (
     "new_gap_mechanism_tables",

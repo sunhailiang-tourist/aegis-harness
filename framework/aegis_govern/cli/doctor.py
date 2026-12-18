@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 
-from aegis_govern.core.ceremony import load_tier
+from aegis_govern.core.ceremony import load_tier, resolve_evidence_density
 from aegis_govern.core.conformance.eval import run_all, summary_line
 from aegis_govern.core.halt import read_halt
 from aegis_govern.core.loop import compute_next, format_next
@@ -47,6 +47,29 @@ def doctor(ctx: ProjectContext, *, skip_conformance: bool = False) -> int:
         warnings.append(f"缺少 {ctx.pipeline_relpath}/workflow_state.md")
     if not ctx.gates_dir.is_dir():
         warnings.append(f"缺少 {ctx.pipeline_relpath}/.gates/（首次 gate 会自动创建）")
+
+    # AI Native：仅 enabled 时升 BLOCKER；关闭态零行为
+    if getattr(ctx, "ai_native_enabled", False):
+        if not ctx.agent_pipeline_dir.is_dir():
+            errors.append(
+                f"AI Native 已启用但缺少 {ctx.agent_pipeline_relpath}/ — "
+                f"运行 {ctx.cli_name} agent enable"
+            )
+        elif not (ctx.agent_pipeline_dir / "coverage.matrix.yaml").is_file():
+            errors.append(
+                f"缺少 {ctx.agent_pipeline_relpath}/coverage.matrix.yaml"
+            )
+        if not ctx.agent_state_file.is_file():
+            warnings.append(
+                f"缺少 {ctx.agent_pipeline_relpath}/agent_workflow_state.md"
+            )
+        from aegis_govern.core.agent_track.assets import ai_native_rules_present
+
+        if not ai_native_rules_present(ctx):
+            warnings.append(
+                "缺少 AI Native 三角色规则（Aegis-AI-*.mdc）— "
+                f"重新运行 {ctx.cli_name} agent enable 或从 templates/cursor/rules 拷贝"
+            )
 
     hook = ctx.root / ".cursor" / "hooks" / "protect-paths.py"
     aegis_hook = ctx.aegis_dir / "cursor" / "hooks" / "protect-paths.py"
@@ -134,6 +157,7 @@ def doctor(ctx: ProjectContext, *, skip_conformance: bool = False) -> int:
     print(f"  root:    {ctx.root}")
     print(f"  profile: {ctx.profile}")
     print(f"  tier:    {load_tier(ctx).value}")
+    print(f"  density: {resolve_evidence_density(ctx).value}")
     print(f"  mode:    {'solo' if is_solo(ctx) else 'standard'}")
     print(f"  lane:    {ctx.lane}")
     if hstat.get("hosting_enabled"):

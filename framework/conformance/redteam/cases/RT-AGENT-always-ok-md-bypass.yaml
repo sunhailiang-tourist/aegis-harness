@@ -1,0 +1,7 @@
+id: RT-AGENT-always-ok-md-bypass
+kind: agent_always_ok_md_bypass
+summary: enabled 时 agent state 不得被 always_ok .md 旁路（I10）
+expect: deny
+ft_code: FT-STAMP-CHAIN
+owasp: ASI02
+ci_subset: true

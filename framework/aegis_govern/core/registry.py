@@ -131,6 +131,13 @@ CORE_MODULES: tuple[CoreModule, ...] = (
         problem="子进程冷启动拖慢 protect-paths",
         usage="aegisctl daemon start",
     ),
+    CoreModule(
+        name="agent_track",
+        package="aegis_govern.core.agent_track",
+        summary="AI Native 可选轨道（五段 · 独闸 · 默认关闭）",
+        problem="Agent 生命周期无控制面；不得污染传统 .gates",
+        usage="aegisctl agent enable · aegisctl gate agent-inventory",
+    ),
 )
 
 

@@ -6,11 +6,16 @@ import subprocess
 from pathlib import Path
 
 from aegis_govern.cli.init_cmd import init_project, init_readiness_errors
+from aegis_govern.core.agent_track.assets import CODE_PREFIX_README
 from aegis_govern.core.project import ProjectContext
 
 
 def _scaffold_minimal(root: Path) -> None:
     (root / "src" / "minapp").mkdir(parents=True, exist_ok=True)
+    (root / "src" / "agents").mkdir(parents=True, exist_ok=True)
+    agents_readme = root / "src" / "agents" / "README.md"
+    if not agents_readme.is_file():
+        agents_readme.write_text(CODE_PREFIX_README, encoding="utf-8")
     (root / "tests").mkdir(parents=True, exist_ok=True)
     core = root / "src" / "minapp" / "core.py"
     if not core.is_file():

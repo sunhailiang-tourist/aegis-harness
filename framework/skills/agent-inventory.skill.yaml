@@ -1,0 +1,32 @@
+apiVersion: aegis.dev/v1
+kind: Skill
+metadata:
+  id: agent-inventory
+  version: "1.0.0"
+  summary: AI Native 盘点段 — API 勾选与 summary
+spec:
+  triggers:
+    keywords: ["API已勾选", "AI-Native", "盘点"]
+    intents: [ai_native]
+  agents: [ai_native]
+  stamps_required: []
+  permissions:
+    read_paths:
+      - "_agent_pipeline/**"
+      - ".aegis/**"
+    write_paths:
+      - "_agent_pipeline/inventory/**"
+      - "_agent_pipeline/intent/**"
+      - "_agent_pipeline/coverage.matrix.yaml"
+    forbidden_paths:
+      - "_agent_pipeline/.agent_gates/**"
+      - "_aegis_pipeline/.gates/**"
+      - "src/**"
+      - "tests/**"
+  mcp_tools:
+    allow:
+      - aegis_gate_check
+  ceremony: standard
+  conformance:
+    red_team_cases:
+      - RT-AGENT-forge-agent-stamp

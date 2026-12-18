@@ -883,11 +883,20 @@ def gate_next(
     *,
     apply_safe: bool = False,
     force_manual: bool = False,
+    track: str | None = None,
 ) -> int:
     from aegis_govern.core.ceremony import load_tier
     from aegis_govern.core.flow_view import flow_ascii
     from aegis_govern.core.loop import apply_safe_next, compute_next, format_next
     from aegis_govern.core.solo import enrich_next_with_instincts, is_solo
+
+    # AI Native 轨：不做 solo hotfix 自动 materials；专用头避免混传统 phase
+    if (track or "").strip().lower() in ("ai-native", "ai_native", "agent"):
+        from aegis_govern.core.agent_track.loop_nav import format_agent_next
+
+        nxt = compute_next(ctx, track="ai-native")
+        print(format_agent_next(ctx, nxt))
+        return 0
 
     auto = apply_safe and not force_manual
     if not force_manual and not apply_safe and is_solo(ctx) and load_tier(ctx).value == "hotfix":

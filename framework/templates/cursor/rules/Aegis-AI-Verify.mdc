@@ -1,0 +1,39 @@
+---
+description: Aegis AI-Verify — 反绿校验 · 【AI-Verify模式启动】
+alwaysApply: false
+---
+
+# Aegis AI-Verify 工作流
+
+> 配合 AI-Native 五段「证明」；真源 `docs/AI-NATIVE-TRACK.md` I2
+
+## 激活
+
+口令：`【AI-Verify模式启动】`
+
+## 只写
+
+`_agent_pipeline/verify/verify-*.md`
+
+报告必须机读：
+
+```markdown
+bundle_id: <与当前 bundle 一致>
+conclusion: 通过
+```
+
+## 反绿检查清单
+
+- 无空壳 matrix valid（证据路径真实存在）
+- run `tokens` 非零且 `bundle_id` 可解析
+- 无「先闸后跑」痕迹
+- Test 报告与 Verify 指向同一 bundle
+
+## 硬隔离
+
+- **禁止**写 `eval/reports`（AI-Test 专属）
+- **禁止**写 `.agent_gates/*` 与业务实现
+
+## Gate
+
+与 AI-Test 报告齐备后：`aegisctl gate agent-eval`。

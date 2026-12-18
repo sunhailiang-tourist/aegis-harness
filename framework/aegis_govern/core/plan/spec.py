@@ -28,6 +28,19 @@ UI_HIT_RE = re.compile(
 )
 FORBIDDEN_UI_STATUS = re.compile(r"待实现|未知|未确认")
 LEGACY_MARK = re.compile(r"plan_format\s*[：:]\s*legacy", re.IGNORECASE)
+# Intent brief 机读字段（GUIDED-TRACE-UPGRADE §5.1）
+_BRIEF_FIELD_PATS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("一句话目标", re.compile(r"一句话目标")),
+    ("非目标", re.compile(r"非目标")),
+    ("可测验收", re.compile(r"可测验收")),
+    ("风险", re.compile(r"风险\s*/\s*待决|待决|风险")),
+    ("材料引用", re.compile(r"材料引用")),
+)
+_BRIEF_HEADING = re.compile(r"^#\s*Intent\s+brief\b", re.MULTILINE | re.IGNORECASE)
+_BRIEF_NA = re.compile(
+    r"(?:Intent\s+brief|材料引用)\s*[：:]\s*`?N/?A\b|\*\*材料引用\*\*\s*[：:]\s*`?N/?A\b",
+    re.IGNORECASE,
+)
 
 
 class PlanSpec:
@@ -249,6 +262,60 @@ class PlanSpec:
             errors.append(f"{path}: UI §8 仍含「待实现/未知/未确认」")
         return errors
 
+    @staticmethod
+    def _brief_fields_ok(text: str) -> list[str]:
+        missing = [label for label, pat in _BRIEF_FIELD_PATS if not pat.search(text)]
+        return [f"Intent brief 缺少字段「{m}」" for m in missing]
+
+    def _sibling_briefs(self, plan_path: Path) -> list[Path]:
+        parent = plan_path.parent
+        if not parent.is_dir():
+            return []
+        return sorted(parent.glob("intent-brief-*.md"))
+
+    def check_intent_brief(self, path: Path, text: str) -> list[str]:
+        """按 evidence_density 检查理解层 brief（无 intent.ok stamp）。"""
+        from aegis_govern.core.ceremony import EvidenceDensity, resolve_evidence_density
+
+        density = resolve_evidence_density(self.ctx)
+        briefs = self._sibling_briefs(path)
+        errors: list[str] = []
+
+        if density in (EvidenceDensity.GUIDED, EvidenceDensity.FULL):
+            if not briefs:
+                errors.append(
+                    f"{path.name}: evidence_density={density.value} 须同目录 "
+                    f"intent-brief-*.md（见 templates/pipeline/intent-brief-template.md）"
+                )
+                return errors
+            for brief in briefs:
+                body = brief.read_text(encoding="utf-8")
+                field_errs = self._brief_fields_ok(body)
+                if field_errs:
+                    errors.extend(f"{brief.name}: {e}" for e in field_errs)
+            return errors
+
+        # slim：plan 文首节、N/A、或旁路 brief 文件三选一
+        if briefs:
+            for brief in briefs:
+                body = brief.read_text(encoding="utf-8")
+                if _BRIEF_NA.search(body) and not _BRIEF_HEADING.search(body):
+                    continue
+                field_errs = self._brief_fields_ok(body)
+                if field_errs and not _BRIEF_NA.search(body):
+                    errors.extend(f"{brief.name}: {e}" for e in field_errs)
+            return errors
+
+        if _BRIEF_NA.search(text):
+            return errors
+        if _BRIEF_HEADING.search(text):
+            return [f"{path.name}: {e}" for e in self._brief_fields_ok(text)]
+        errors.append(
+            f"{path.name}: evidence_density=slim 须 plan 文首「# Intent brief」节、"
+            f"材料引用 N/A、或同目录 intent-brief-*.md"
+        )
+        return errors
+
     def check_plan(self, path: Path, *, legacy: bool = False) -> list[str]:
         text = path.read_text(encoding="utf-8")
         errors = self.check_contracts(path, text)
@@ -263,6 +330,7 @@ class PlanSpec:
             errors.extend(self.check_structure_v2(path, text))
             errors.extend(self.check_materials(path, text))
             errors.extend(self.check_ui_reconcile(path, text))
+        errors.extend(self.check_intent_brief(path, text))
         return errors
 
     def feedback_on_edit(self, relpath: str) -> str | None:

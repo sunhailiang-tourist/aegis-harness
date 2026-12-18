@@ -11,11 +11,25 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 
 from aegis_govern.core.gate.stamps import GateStamps, format_gate_errors
 from aegis_govern.core.project import ProjectContext
+
+_AGENT_EVIDENCE_SEGS = (
+    "/inventory/",
+    "/intent/",
+    "/semantic/",
+    "/contracts/",
+    "/catalog/",
+    "/runtime/",
+    "/runs/",
+    "/eval/",
+    "/verify/",
+    "/bundles/",
+    "/declines/",
+    "/step-stop/",
+)
 
 
 @dataclass(frozen=True)
@@ -30,6 +44,7 @@ class WritePolicy:
         self.ctx = ctx
         self.stamps = GateStamps(ctx)
         self.pipeline_prefix = f"{ctx.pipeline_relpath}/"
+        self.agent_prefix = f"{ctx.agent_pipeline_relpath}/"
 
     def norm_path(self, raw: str) -> str:
         p = raw.replace("\\", "/").lstrip("./")
@@ -38,19 +53,31 @@ class WritePolicy:
         except OSError:
             return p
 
+    def is_under_agent_pipeline(self, path: str) -> bool:
+        return path.startswith(self.agent_prefix)
+
     def is_always_ok(self, path: str) -> bool:
         pol = self.ctx.path_policy
         if path in pol.always_ok_files:
             return True
+        # I10：enabled 时 agent 树不得被「任意 .md」旁路
         if path.endswith(".md") and not path.startswith(self.pipeline_prefix):
+            if self.ctx.ai_native_enabled and self.is_under_agent_pipeline(path):
+                return False
             return True
         return any(path.startswith(p) for p in pol.always_ok_prefixes)
 
     def is_gate_stamp_path(self, path: str) -> bool:
         return path.startswith(f"{self.pipeline_prefix}.gates/")
 
+    def is_agent_gate_stamp_path(self, path: str) -> bool:
+        return path.startswith(f"{self.agent_prefix}.agent_gates/")
+
     def is_workflow_state_path(self, path: str) -> bool:
         return path == f"{self.pipeline_prefix}workflow_state.md"
+
+    def is_agent_workflow_state_path(self, path: str) -> bool:
+        return path == f"{self.agent_prefix}agent_workflow_state.md"
 
     def is_materials_draft_path(self, path: str) -> bool:
         return (
@@ -69,6 +96,15 @@ class WritePolicy:
             for seg in ("/plan/", "/test/", "/verify/", "/pm/", "/step-stop/", "/summary/")
         )
 
+    def is_agent_evidence_path(self, path: str) -> bool:
+        if not self.is_under_agent_pipeline(path):
+            return False
+        if self.is_agent_gate_stamp_path(path) or self.is_agent_workflow_state_path(path):
+            return False
+        if path.endswith("/coverage.matrix.yaml") or path.endswith("coverage.matrix.yaml"):
+            return True
+        return any(seg in path for seg in _AGENT_EVIDENCE_SEGS)
+
     def is_test_path(self, path: str) -> bool:
         pol = self.ctx.path_policy
         return any(path.startswith(p) for p in pol.test_prefixes)
@@ -79,8 +115,47 @@ class WritePolicy:
             return False
         return any(path.startswith(p) for p in pol.business_prefixes)
 
+    def _check_agent_write(
+        self, path: str, *, agent: str | None = None
+    ) -> WriteDecision:
+        """enabled 时 agent 树判决（须先于 always_ok — I6/I9/I10）。"""
+        if self.is_agent_gate_stamp_path(path):
+            return WriteDecision(
+                False,
+                f"禁止 Agent 写 agent stamp；仅 {self.ctx.cli_name} gate agent-* "
+                f"可写 .agent_gates/*",
+                "gate_cli_only",
+            )
+        if self.is_agent_workflow_state_path(path):
+            return WriteDecision(True, "agent_workflow_state_edit_deferred")
+        if self.is_agent_evidence_path(path):
+            role = (agent or "").strip().lower()
+            if "/eval/" in path:
+                if role in ("ai_test", "test"):
+                    return WriteDecision(True, "ai_test_evidence")
+                return WriteDecision(
+                    False, "eval/ 仅 AI-Test（ai_test）可写", "agent_role"
+                )
+            if "/verify/" in path:
+                if role in ("ai_verify", "verify"):
+                    return WriteDecision(True, "ai_verify_evidence")
+                return WriteDecision(
+                    False, "verify/ 仅 AI-Verify（ai_verify）可写", "agent_role"
+                )
+            if role in ("ai_test", "ai_verify"):
+                return WriteDecision(
+                    False, "该路径属 AI-Native 证据段；Test/Verify 禁止", "agent_role"
+                )
+            return WriteDecision(True, "ai_native_evidence")
+        return WriteDecision(True, "agent_pipeline_other")
+
     def check_write(self, path: str, *, agent: str | None = None) -> WriteDecision:
         path = self.norm_path(path)
+
+        # I10 选项 A：enabled 时 agent 前缀先于 always_ok
+        if self.ctx.ai_native_enabled and self.is_under_agent_pipeline(path):
+            return self._check_agent_write(path, agent=agent)
+
         if self.is_always_ok(path):
             return WriteDecision(True, "always_ok")
         if self.is_gate_stamp_path(path):
@@ -98,7 +173,9 @@ class WritePolicy:
                 return WriteDecision(True, "verify_evidence")
             if agent == "pm" and "/pm/" in path:
                 return WriteDecision(True, "pm_evidence")
-            if agent in (None, "dev") and any(x in path for x in ("/plan/", "/step-stop/", "/summary/")):
+            if agent in (None, "dev") and any(
+                x in path for x in ("/plan/", "/step-stop/", "/summary/")
+            ):
                 return WriteDecision(True, "dev_evidence")
             return WriteDecision(True, "pipeline_evidence")
 
@@ -133,3 +210,13 @@ class WritePolicy:
         if errs:
             return WriteDecision(False, format_gate_errors(errs), "stamp_chain")
         return WriteDecision(True, "workflow_state_ok")
+
+    def check_agent_workflow_state_edit(self, new_text: str) -> WriteDecision:
+        from aegis_govern.core.agent_track.state import (
+            validate_agent_workflow_state_content,
+        )
+
+        errs = validate_agent_workflow_state_content(self.ctx, new_text)
+        if errs:
+            return WriteDecision(False, format_gate_errors(errs), "agent_stamp_chain")
+        return WriteDecision(True, "agent_workflow_state_ok")

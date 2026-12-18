@@ -52,6 +52,14 @@ def _bootstrap(dest: Path) -> tuple[Path, str]:
                 "**类型**：新功能",
                 f"**材料准入**：{materials.name}",
                 "",
+                "# Intent brief",
+                "",
+                "- **一句话目标**：demo",
+                "- **非目标 / 边界**：无",
+                "- **可测验收草案**：G-01",
+                "- **风险 / 待决**：无",
+                f"- **材料引用**：{materials.name}",
+                "",
                 "## 4. Step 总览",
                 "",
                 "### Step 1",
@@ -61,6 +69,14 @@ def _bootstrap(dest: Path) -> tuple[Path, str]:
                 "返回",
             ]
         ),
+        encoding="utf-8",
+    )
+    # e2e 聚焦 stamp 链：显式 slim，避免 standard→guided 强要独立 brief 文件
+    aegis = dest / ".aegis"
+    aegis.mkdir(parents=True, exist_ok=True)
+    (aegis / "config.yaml").write_text(
+        "pipeline_dir: _aegis_pipeline\nprofile: minimal\nceremony_tier: hotfix\n"
+        "evidence_density: slim\n",
         encoding="utf-8",
     )
     test_plan = dest / "_aegis_pipeline" / day / "test" / "test-plan-demo.md"

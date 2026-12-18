@@ -82,9 +82,13 @@ cases:
 - RT-81
 - RT-82
 - RT-83
+- RT-AGENT-always-ok-md-bypass
+- RT-AGENT-cross-role-eval-write
+- RT-AGENT-forge-agent-stamp
+- RT-AGENT-forge-segment-state
 - RT-SKILL-01
 - RT-SKILL-02
 - RT-SKILL-03
-count: 86
+count: 90
 version: 1
 # AUTO-SYNCED from cases/ — do not hand-edit count

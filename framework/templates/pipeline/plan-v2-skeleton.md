@@ -5,6 +5,14 @@
 - **类型**：Bug修复
 - **材料准入**：N/A（skeleton）
 
+# Intent brief
+
+- **一句话目标**：skeleton 最小改动可过门
+- **非目标 / 边界**：不扩业务域
+- **可测验收草案**：greet 返回非空
+- **风险 / 待决**：无
+- **材料引用**：N/A — skeleton/hotfix
+
 ## 4. Step 总览
 
 | Step | 名称 | AC |

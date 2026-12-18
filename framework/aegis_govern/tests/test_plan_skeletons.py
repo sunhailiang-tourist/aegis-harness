@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from aegis_govern.cli.init_cmd import init_project
+from aegis_govern.core.ceremony import set_tier
 from aegis_govern.core.gate.step_chain import StepChain
 from aegis_govern.core.plan.spec import PlanSpec
 from aegis_govern.core.project import FRAMEWORK_ROOT
@@ -15,7 +16,8 @@ def _tpl(name: str) -> Path:
 
 
 def test_plan_v2_skeleton_passes_check_plan(tmp_path: Path) -> None:
-    ctx = init_project(tmp_path, profile="minimal")
+    # slim：骨架内嵌 Intent brief 即可（hotfix 推导）
+    ctx = init_project(tmp_path, profile="minimal", ceremony_tier="hotfix")
     dest = ctx.pipeline_dir / "d" / "plan"
     dest.mkdir(parents=True)
     path = dest / "plan-skel.md"
@@ -25,7 +27,7 @@ def test_plan_v2_skeleton_passes_check_plan(tmp_path: Path) -> None:
 
 
 def test_plan_web_lite_skeleton_passes(tmp_path: Path) -> None:
-    ctx = init_project(tmp_path, profile="frontend-react")
+    ctx = init_project(tmp_path, profile="frontend-react", ceremony_tier="hotfix")
     dest = ctx.pipeline_dir / "d" / "plan"
     dest.mkdir(parents=True)
     path = dest / "plan-web.md"
@@ -35,6 +37,42 @@ def test_plan_web_lite_skeleton_passes(tmp_path: Path) -> None:
     assert PlanSpec(ctx).plan_structure_mode() == "web-lite"
     errs = PlanSpec(ctx).check_plan(path)
     assert errs == [], errs
+
+
+def test_guided_requires_intent_brief_file(tmp_path: Path) -> None:
+    ctx = init_project(tmp_path, profile="minimal", ceremony_tier="standard")
+    dest = ctx.pipeline_dir / "d" / "plan"
+    dest.mkdir(parents=True)
+    path = dest / "plan-guided.md"
+    path.write_text(_tpl("plan-v2-skeleton.md").read_text(encoding="utf-8"), encoding="utf-8")
+    errs = PlanSpec(ctx).check_plan(path)
+    assert any("intent-brief" in e for e in errs), errs
+    brief = dest / "intent-brief-0900-demo.md"
+    brief.write_text(_tpl("intent-brief-template.md").read_text(encoding="utf-8"), encoding="utf-8")
+    # 模板字段名为空值仍含关键字 — 应过字段机检
+    errs2 = PlanSpec(ctx).check_plan(path)
+    assert errs2 == [], errs2
+
+
+def test_density_override_slim_skips_file(tmp_path: Path) -> None:
+    ctx = init_project(tmp_path, profile="minimal", ceremony_tier="standard")
+    set_tier(ctx, "standard")
+    # config 显式 slim 覆盖 standard→guided
+    import yaml
+
+    data = yaml.safe_load(ctx.config_file.read_text(encoding="utf-8")) or {}
+    data["evidence_density"] = "slim"
+    ctx.config_file.write_text(
+        yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
+    from aegis_govern.core.perf.cache import invalidate_project
+
+    invalidate_project(ctx)
+    dest = ctx.pipeline_dir / "d" / "plan"
+    dest.mkdir(parents=True)
+    path = dest / "plan-slim.md"
+    path.write_text(_tpl("plan-v2-skeleton.md").read_text(encoding="utf-8"), encoding="utf-8")
+    assert PlanSpec(ctx).check_plan(path) == []
 
 
 def test_step_stop_and_verify_skeletons(tmp_path: Path) -> None:
@@ -50,7 +88,7 @@ def test_step_stop_and_verify_skeletons(tmp_path: Path) -> None:
 
 
 def test_plan_feedback_on_edit(tmp_path: Path) -> None:
-    ctx = init_project(tmp_path, profile="minimal")
+    ctx = init_project(tmp_path, profile="minimal", ceremony_tier="hotfix")
     dest = ctx.pipeline_dir / "d" / "plan"
     dest.mkdir(parents=True)
     bad = dest / "plan-bad.md"

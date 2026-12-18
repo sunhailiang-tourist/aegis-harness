@@ -24,6 +24,10 @@
 
 ```text
 仓库根
-├── framework/   ← 增强框架
-└── src/         ← 宿主业务（setup 后自动托管）
+├── framework/     ← 增强框架
+└── src/           ← 宿主业务（setup 后自动托管）
+    ├── server/    ← 后端
+    ├── apps/      ← 前端
+    ├── agents/    ← AI Native 实现（默认 code_prefix · 见 agents/README）
+    └── tests/
 ```

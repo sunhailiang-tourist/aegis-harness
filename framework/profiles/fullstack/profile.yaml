@@ -8,6 +8,7 @@ paths:
   business_prefixes:
     - "src/server/"
     - "src/apps/"
+    - "src/agents/"  # Agent 实现唯一根（勿按 lane/app 复制）
   business_extensions:
     - ".py"
     - ".ts"
@@ -91,6 +92,7 @@ hosting:
       paths:
         business_prefixes:
           - "src/server/"
+          - "src/agents/"  # 与顶栏一致：Agent 实现挂 backend 写域，不按 app 复制
         test_prefixes:
           - "src/tests/"
           - "tests/"

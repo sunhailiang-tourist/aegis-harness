@@ -1,7 +1,7 @@
 """Solo 单人模式：按写路径推断 Agent 角色（不改四 Agent 写隔离规则）。
 
 作用：减少口令记忆；判决仍走 WritePolicy/PolicyEngine。
-业务关联：ONE-PERSON-LOOP · protect-paths · MCP gate_check。
+业务关联：ONE-PERSON-LOOP · protect-paths · MCP gate_check · AI Native I12。
 """
 
 from __future__ import annotations
@@ -17,7 +17,16 @@ def infer_agent_for_path(ctx: ProjectContext, path: str, *, declared: str | None
     wp = WritePolicy(ctx)
     norm = wp.norm_path(path)
     path_agent: str | None = None
-    if wp.is_test_path(norm):
+
+    # I12：AI Native 树（仅 enabled）
+    if ctx.ai_native_enabled and wp.is_under_agent_pipeline(norm):
+        if "/eval/" in norm:
+            path_agent = "ai_test"
+        elif "/verify/" in norm:
+            path_agent = "ai_verify"
+        else:
+            path_agent = "ai_native"
+    elif wp.is_test_path(norm):
         path_agent = "test"
     elif wp.is_pipeline_evidence_path(norm):
         if "/verify/" in norm or "/verify-" in norm.split("/")[-1]:

@@ -1,0 +1,30 @@
+apiVersion: aegis.dev/v1
+kind: Skill
+metadata:
+  id: agent-contract
+  version: "1.0.0"
+  summary: AI Native 成契段 — schema / catalog / semantic
+spec:
+  triggers:
+    keywords: ["确认成契", "contract", "成契"]
+    intents: [ai_native]
+  agents: [ai_native]
+  stamps_required: []
+  permissions:
+    read_paths:
+      - "_agent_pipeline/**"
+    write_paths:
+      - "_agent_pipeline/contracts/**"
+      - "_agent_pipeline/catalog/**"
+      - "_agent_pipeline/semantic/**"
+      - "_agent_pipeline/coverage.matrix.yaml"
+    forbidden_paths:
+      - "_agent_pipeline/.agent_gates/**"
+      - "_aegis_pipeline/.gates/**"
+      - "src/**"
+  mcp_tools:
+    allow:
+      - aegis_gate_check
+  ceremony: standard
+  conformance:
+    red_team_cases: []

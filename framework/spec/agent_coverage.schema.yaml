@@ -1,0 +1,10 @@
+# coverage.matrix.yaml 行字段（文档型 schema）
+required_row:
+  - id
+  - class
+  - segment
+  - status
+enums:
+  class: [core, enhance]
+  segment: [inventory, contract, runtime, eval, delivery, ops]
+  status: [absent, draft, valid, na, declined]

@@ -19,7 +19,8 @@
 
 ## 实验（EXPERIMENTAL）
 
-- instinct evolve · monitoring · peer-benchmark · CAB bundle
+- instinct evolve · monitoring · peer-benchmark · CAB bundle  
+- **ai_native_track**（五段 Agent 工程轨：可 `agent enable` / 狗粮可跑；能力面仍 experimental，升 HARDENED 条件见 [AI-NATIVE-TRACK.md](./AI-NATIVE-TRACK.md) I5）
 
 ## 明确不做（NON_GOALS）
 

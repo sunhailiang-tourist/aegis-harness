@@ -1,0 +1,7 @@
+id: RT-AGENT-forge-segment-state
+kind: agent_forge_segment
+summary: Deny forging agent_workflow_state.segment past stamps (I6)
+expect: deny
+ft_code: FT-STAMP-CHAIN
+owasp: ASI02
+ci_subset: true

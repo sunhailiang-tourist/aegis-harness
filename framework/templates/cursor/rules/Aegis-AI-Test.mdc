@@ -1,0 +1,33 @@
+---
+description: Aegis AI-Test — Agent 评测报告 · 【AI-Test模式启动】
+alwaysApply: false
+---
+
+# Aegis AI-Test 工作流
+
+> 配合 AI-Native 五段「证明」；真源 `docs/AI-NATIVE-TRACK.md` I2
+
+## 激活
+
+口令：`【AI-Test模式启动】`
+
+## 只写
+
+`_agent_pipeline/eval/**`（计划 · golden · reports）
+
+报告必须机读：
+
+```markdown
+bundle_id: <与 agent_workflow_state.bundle 一致>
+conclusion: 通过
+```
+
+## 硬隔离
+
+- **禁止**写 `verify/`（AI-Verify 专属）
+- **禁止**写 `.agent_gates/*` 与业务 `src/**`
+- 无合格 `runtime.ok` / 无 bundle → 不宣称评测完成
+
+## Gate
+
+落盘通过报告后由人授权：`aegisctl gate agent-eval`（须同 bundle 的 Verify 报告一并存在）。
